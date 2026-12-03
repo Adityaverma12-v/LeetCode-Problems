@@ -1,20 +1,37 @@
 
 class Solution {
 public:
-    void dfs(int i, int j, vector<vector<char>>& board) {
+    void bfs(int i, int j, vector<vector<char>>& board) {
 
         int n = board.size();
         int m = board[0].size();
 
-        if (i < 0 || j < 0 || i >= n || j >= m || board[i][j] != 'O')
-            return;
+        queue<pair<int,int>> q;
 
+        q.push({i,j});
         board[i][j] = '#';
 
-        dfs(i, j-1, board);
-        dfs(i, j+1, board);
-        dfs(i-1, j, board);
-        dfs(i+1, j, board);
+        int dx[] = {-1, 1, 0, 0};
+        int dy[] = {0, 0, -1, 1};
+
+        while (!q.empty()) {
+
+            int x = q.front().first;
+            int y = q.front().second;
+            q.pop();
+
+            for (int k = 0; k < 4; k++) {
+
+                int nx = x + dx[k];
+                int ny = y + dy[k];
+
+                if (nx >= 0 && ny >= 0 && nx < n && ny < m && board[nx][ny] == 'O') {
+
+                    board[nx][ny] = '#';
+                    q.push({nx, ny});
+                }
+            }
+        }
     }
 
     void solve(vector<vector<char>>& board) {
@@ -22,20 +39,25 @@ public:
         int n = board.size();
         int m = board[0].size();
 
+        if (n == 0 || m == 0)
+            return;
+
         for (int i = 0; i < n; i++) {
+
             if (board[i][0] == 'O')
-                dfs(i, 0, board);
+                bfs(i, 0, board);
 
             if (board[i][m-1] == 'O')
-                dfs(i, m-1, board);
+                bfs(i, m-1, board);
         }
 
         for (int j = 0; j < m; j++) {
+
             if (board[0][j] == 'O')
-                dfs(0, j, board);
+                bfs(0, j, board);
 
             if (board[n-1][j] == 'O')
-                dfs(n-1, j, board);
+                bfs(n-1, j, board);
         }
 
         for (int i = 0; i < n; i++) {
